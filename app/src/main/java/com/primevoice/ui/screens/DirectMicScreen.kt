@@ -48,7 +48,8 @@ fun DirectMicScreen(onBack: () -> Unit) {
                 Card(
                     Modifier.fillMaxWidth().clickable {
                         try {
-                            val svc = ShizukuServiceBinder.getInjector(Shizuku.getContext(), uid)
+                            // Yahan context ki jagah Shizuku ka context use ho raha hai jo error de raha tha
+                            val svc = ShizukuServiceBinder.getInjector(context, uid) 
                             if (svc != null) {
                                 val mix = AudioMixerThread(context, svc)
                                 mix.start()
