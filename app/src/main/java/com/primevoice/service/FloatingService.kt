@@ -12,6 +12,7 @@ import androidx.lifecycle.*
 import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner // YEH IMPORT MISSING THA
 import com.primevoice.shizuku.AudioMixerThread
 import com.primevoice.ui.FloatingOverlayUI
 
@@ -24,7 +25,7 @@ class FloatingService : Service(), SavedStateRegistryOwner {
     companion object {
         var sharedMixer: AudioMixerThread? = null
         var isInjectModeActive = false
-        var activeBoardId: Long = -1 // Naya add kiya
+        var activeBoardId: Long = -1
     }
 
     override val savedStateRegistry: SavedStateRegistry get() = savedStateRegistryController.savedStateRegistry
@@ -52,7 +53,8 @@ class FloatingService : Service(), SavedStateRegistryOwner {
         
         val view = ComposeView(this).apply {
             setViewTreeLifecycleOwner(this@FloatingService)
-            setViewTreeSavedStateRegistryOwner(this@FloatingService)
+            // Yahan setViewTreeSavedStateRegistryOwner use hua hai
+            setViewTreeSavedStateRegistryOwner(this@FloatingService) 
             setContent { FloatingOverlayUI(windowManager, view = this, params = params) }
         }
         composeView = view
