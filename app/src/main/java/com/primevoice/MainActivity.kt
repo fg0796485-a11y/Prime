@@ -14,6 +14,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.primevoice.audio.AudioPlayerManager
 import com.primevoice.data.db.SoundClip
 import com.primevoice.data.db.Soundboard
 import com.primevoice.data.repo.SoundboardRepository
@@ -71,9 +72,7 @@ class MainActivity : ComponentActivity() {
                                 currentBoard = it
                                 nav.navigate("detail") 
                             },
-                            onCreate = { 
-                                lifecycleScope.launch { repo.createBoard("New Board", "Folder", "#00E5FF") } 
-                            },
+                            onCreate = { lifecycleScope.launch { repo.createBoard("New Board", "Folder", "#00E5FF") } },
                             onSettings = { nav.navigate("mic") },
                             onStartOverlay = {
                                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this@MainActivity)) {
@@ -91,7 +90,16 @@ class MainActivity : ComponentActivity() {
                                 board = board, 
                                 clips = clips, 
                                 onImport = { uri -> lifecycleScope.launch { repo.importClip(board.id, uri, "Clip") } }, 
-                                onPlay = { clip -> playingClipId = clip.id }, 
+                                onPlay = { clip -> 
+                                    // Yahan AudioPlayerManager add kiya gaya hai
+                                    if (playingClipId == clip.id) {
+                                        AudioPlayerManager.stop()
+                                        playingClipId = null
+                                    } else {
+                                        AudioPlayerManager.play(this@MainActivity, clip.uri)
+                                        playingClipId = clip.id
+                                    }
+                                }, 
                                 playingClipId = playingClipId, 
                                 onFavorite = { lifecycleScope.launch { repo.toggleFavorite(it) } }, 
                                 onDelete = { lifecycleScope.launch { repo.deleteClip(it) } }, 
