@@ -49,9 +49,14 @@ fun FloatingOverlayUI(windowManager: WindowManager, view: View, params: WindowMa
     
     LaunchedEffect(Unit) {
         scope.launch {
+            // Fetch all boards and get clips from the first one that has clips
             val boards = db.soundboardDao().getAll().first()
-            boards.firstOrNull()?.let {
-                clips = db.soundClipDao().getForBoard(it.id).first()
+            for (board in boards) {
+                val boardClips = db.soundClipDao().getForBoard(board.id).first()
+                if (boardClips.isNotEmpty()) {
+                    clips = boardClips
+                    break // Stop after finding the first board with sounds
+                }
             }
         }
     }
@@ -124,51 +129,55 @@ fun FloatingOverlayUI(windowManager: WindowManager, view: View, params: WindowMa
                 
                 Spacer(Modifier.height(12.dp))
                 
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(3),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.heightIn(max = 350.dp)
-                ) {
-                    items(clips) { clip ->
-                        Column(modifier = Modifier.clickable {
-                            if (FloatingService.isInjectModeActive) {
-                                FloatingService.sharedMixer?.playAudioFile(android.net.Uri.parse(clip.uri))
-                            } else {
-                                AudioPlayerManager.play(context, clip.uri)
-                            }
-                        }) {
-                            Box(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .height(80.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(Brush.verticalGradient(listOf(Color(0xFF4A90E2), Color(0xFF9B51E0))))
-                            ) {
-                                Text(
-                                    clip.name.take(1).uppercase(), 
-                                    color = Color.White, 
-                                    fontSize = 24.sp, 
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.align(Alignment.Center)
-                                )
-                                Box(
-                                    Modifier.align(Alignment.BottomEnd).padding(4.dp).size(24.dp).clip(CircleShape).background(Color(0xFF0A0A1A)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(imageVector = Icons.Default.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                if (clips.isEmpty()) {
+                    Text("Koi sound nahi mila. Pehle app me sound import karo.", color = Color.White, fontSize = 12.sp, modifier = Modifier.padding(16.dp))
+                } else {
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(3),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.heightIn(max = 350.dp)
+                    ) {
+                        items(clips) { clip ->
+                            Column(modifier = Modifier.clickable {
+                                if (FloatingService.isInjectModeActive) {
+                                    FloatingService.sharedMixer?.playAudioFile(android.net.Uri.parse(clip.uri))
+                                } else {
+                                    AudioPlayerManager.play(context, clip.uri)
                                 }
+                            }) {
+                                Box(
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .height(80.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(Brush.verticalGradient(listOf(Color(0xFF4A90E2), Color(0xFF9B51E0))))
+                                ) {
+                                    Text(
+                                        clip.name.take(1).uppercase(), 
+                                        color = Color.White, 
+                                        fontSize = 24.sp, 
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.align(Alignment.Center)
+                                    )
+                                    Box(
+                                        Modifier.align(Alignment.BottomEnd).padding(4.dp).size(24.dp).clip(CircleShape).background(Color(0xFF0A0A1A)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(imageVector = Icons.Default.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                                    }
+                                }
+                                Text(
+                                    clip.name,
+                                    color = Color.White,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
+                                )
                             }
-                            Text(
-                                clip.name,
-                                color = Color.White,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold,
-                                textAlign = TextAlign.Center,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
-                            )
                         }
                     }
                 }
