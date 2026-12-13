@@ -113,7 +113,7 @@ fun FloatingOverlayUI(windowManager: WindowManager, view: View, params: WindowMa
                 Spacer(Modifier.height(12.dp))
                 
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(painter = androidx.compose.material.icons.Icons.Default.VolumeUp, contentDescription = null, tint = Color(0xFF00E5FF), modifier = Modifier.size(20.dp))
+                    Icon(imageVector = Icons.Default.VolumeUp, contentDescription = null, tint = Color(0xFF00E5FF), modifier = Modifier.size(20.dp))
                     Slider(
                         value = volume,
                         onValueChange = { volume = it },
@@ -156,7 +156,7 @@ fun FloatingOverlayUI(windowManager: WindowManager, view: View, params: WindowMa
                                     Modifier.align(Alignment.BottomEnd).padding(4.dp).size(24.dp).clip(CircleShape).background(Color(0xFF0A0A1A)),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(androidx.compose.material.icons.Icons.Default.PlayArrow, null, tint = Color.White, modifier = Modifier.size(16.dp))
+                                    Icon(imageVector = Icons.Default.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
                                 }
                             }
                             Text(
